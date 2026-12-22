@@ -26,6 +26,26 @@ Add a second Claude instance in **Settings → Providers** (or **Add Claude acco
 - Put API keys and endpoint overrides in **Environment variables** (not **Launch arguments**).
 - Paths in `--settings` and `--append-system-prompt-file` expand `~` to the server's home directory; other relative paths resolve from the thread's workspace.
 
+## Archive Claude Cage sessions
+
+If your Claude Code instance uses a [Claude Cage](https://claude-cage.com/) wrapper as its **Binary path**, archiving a T3 Code thread leaves the session in Cage's list. You can run the [archive example](../../scripts/claude-cage-archive.py) on the server machine to keep the two lists in sync.
+
+From a source checkout, use Python 3.9+ with `cage` on your PATH. Replace `claude-cage` with your instance's key under `providerInstances` in `~/.t3/userdata/settings.json`.
+
+```sh
+python3 scripts/claude-cage-archive.py claude-cage
+```
+
+Archive a test thread and look for `Would archive` and its Cage session ID. Stop with Ctrl+C. To enable archiving for subsequent events, run:
+
+```sh
+python3 scripts/claude-cage-archive.py claude-cage --apply
+```
+
+The example checks every 30 seconds while running. It skips earlier archives, waits for active sessions to finish and requires all T3 Code threads referencing the Claude session to be archived under that instance. Restore sessions manually in Cage.
+
+This example assumes the default local directories and Cage 0.2.6. It reads T3 Code's SQLite database in read-only mode and Cage's local session files to match IDs. These internal formats can change. Recheck the preview after upgrades. Only the Cage CLI performs writes.
+
 ## Compact long conversations
 
 - **Auto-compact threshold**: Set **Auto-compact after** (`100000`–`1000000` tokens) in the Claude instance settings to trigger summarization earlier without changing the model's context window.
